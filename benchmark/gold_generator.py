@@ -383,12 +383,12 @@ for fn in (
 
 # Self-check: re-validate against the gateway's own validators so we never ship
 # a mislabelled gold row. (Import the gateway in-process.)
-import sys
+import sys  # noqa: E402
 
 GW = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, GW)
 from pseudonymisation_gateway.patterns.india import aadhaar_validate, gstin_validate  # noqa
-from pseudonymisation_gateway.patterns._checksums import (
+from pseudonymisation_gateway.patterns._checksums import (  # noqa: E402
     iban_validate,
     nric_validate,
     itin_validate,

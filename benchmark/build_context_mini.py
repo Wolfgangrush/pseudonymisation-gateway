@@ -31,11 +31,11 @@ import urllib.request
 random.seed(20260628)
 HERE = os.path.dirname(os.path.abspath(__file__))
 GW = os.path.abspath(os.path.join(HERE, ".."))
-import sys
+import sys  # noqa: E402
 
 sys.path.insert(0, GW)
-from pseudonymisation_gateway.patterns.india import aadhaar_validate, gstin_validate
-from pseudonymisation_gateway.patterns._checksums import (
+from pseudonymisation_gateway.patterns.india import aadhaar_validate, gstin_validate  # noqa: E402
+from pseudonymisation_gateway.patterns._checksums import (  # noqa: E402
     iban_validate,
     nric_validate,
     itin_validate,
@@ -134,8 +134,8 @@ templates = [t for t in templates if not (t in seen or seen.add(t))]
 print(f"[templates] usable: {len(templates)}")
 
 gold = [
-    json.loads(l)
-    for l in open(os.path.join(HERE, "corpus_gold.jsonl"), encoding="utf-8")
+    json.loads(ln)
+    for ln in open(os.path.join(HERE, "corpus_gold.jsonl"), encoding="utf-8")
 ]
 valids = [g for g in gold if g["klass"] == "valid"]
 

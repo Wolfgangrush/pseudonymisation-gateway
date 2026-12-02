@@ -23,7 +23,7 @@ import collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 GW = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, GW)
-from pseudonymisation_gateway import PseudonymisationGateway
+from pseudonymisation_gateway import PseudonymisationGateway  # noqa: E402
 
 JURIS = ["india", "usa", "eu", "uk", "australia", "singapore", "uae"]
 gw = PseudonymisationGateway(jurisdictions=JURIS, include_shared=True)
@@ -44,7 +44,7 @@ def alias(t):
 def load(name):
     p = os.path.join(HERE, name)
     return (
-        [json.loads(l) for l in open(p, encoding="utf-8")] if os.path.exists(p) else []
+        [json.loads(ln) for ln in open(p, encoding="utf-8")] if os.path.exists(p) else []
     )
 
 
