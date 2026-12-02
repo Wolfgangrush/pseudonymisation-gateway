@@ -20,6 +20,7 @@ import pytest
 
 from pseudonymisation_gateway import PseudonymisationGateway
 from pseudonymisation_gateway.patterns.india import (
+    INDIA_CASE_RE,
     aadhaar_validate,
     gstin_validate,
 )
@@ -151,3 +152,19 @@ def test_invalid_aadhaar_lookalike_still_surfaced_by_residue():
     assert "[AADHAAR_" not in clean  # detector did not false-redact
     report = gw.scan_residue(clean)
     assert any("aadhaar" in h.lower() for h in report.high)  # but it IS surfaced
+
+
+@pytest.mark.parametrize(
+    "phone",
+    ["+91 98765 43210", "98765 43210", "+91-98765-43210", "98765-43210"],
+)
+def test_spaced_and_hyphenated_india_phones_redacted(phone):
+    gw = PseudonymisationGateway(jurisdictions=["india"])
+    clean, _ = gw.sanitize(f"Call {phone} today.")
+    assert "[INDIA_PHONE_1]" in clean
+    assert phone not in clean
+
+
+def test_india_case_re_requires_leading_word_boundary():
+    assert INDIA_CASE_RE.search("XYZCivil Appeal No. 1234 of 2024") is None
+    assert INDIA_CASE_RE.search("Civil Appeal No. 1234 of 2024") is not None

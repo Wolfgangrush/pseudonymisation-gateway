@@ -136,3 +136,46 @@ def test_negative_and_accounting_amounts_redacted(jurisdiction, label, amount):
     gw = PseudonymisationGateway(jurisdictions=[jurisdiction])
     clean, _ = gw.sanitize(f"Net position {amount} this quarter.")
     assert f"[{label}_1]" in clean
+
+
+# ── Phone left boundaries & UAE space typo ────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "jurisdiction,text",
+    [
+        ("usa", "Ref 9912125551234"),
+        ("australia", "Ref 990412345678"),
+        ("singapore", "Ref 202491234567"),
+        ("uae", "Ref 1230501234567"),
+        ("uk", "Ref 9907123456789"),
+        ("india", "Ref 9999876543210"),
+    ],
+)
+def test_phone_patterns_do_not_match_inside_longer_numbers(jurisdiction, text):
+    gw = PseudonymisationGateway(jurisdictions=[jurisdiction])
+    clean, _ = gw.sanitize(text)
+    assert clean == text
+
+
+@pytest.mark.parametrize(
+    "jurisdiction,label,phone",
+    [
+        ("usa", "US_PHONE", "+1 (212) 555-1234"),
+        ("usa", "US_PHONE", "(212) 555-1234"),
+        ("australia", "AU_PHONE", "+61 4 1234 5678"),
+        ("singapore", "SG_PHONE", "+65 9123 4567"),
+        ("uae", "UAE_PHONE", "+971 50 123 4567"),
+        ("uk", "UK_PHONE", "+44 20 1234 5678"),
+    ],
+)
+def test_valid_phones_still_redacted(jurisdiction, label, phone):
+    gw = PseudonymisationGateway(jurisdictions=[jurisdiction])
+    clean, _ = gw.sanitize(f"Call {phone} today.")
+    assert f"[{label}_1]" in clean
+
+
+def test_uae_phone_rejects_space_after_5():
+    gw = PseudonymisationGateway(jurisdictions=["uae"])
+    clean, _ = gw.sanitize("Ref 5 123 4567 here.")
+    assert "[UAE_PHONE_" not in clean

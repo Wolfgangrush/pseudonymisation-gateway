@@ -30,7 +30,7 @@ UK_IBAN_RE = re.compile(r"\bGB\d{2}(?:\s?[A-Z0-9]){18}\b")
 
 # UK phone — +44 prefix or 07/01/02 formats
 UK_PHONE_RE = re.compile(
-    r"(?:\+?44[\s-]?|0)(?:7\d{3}|[12]\d{3})[\s-]?\d{3}[\s-]?\d{3,4}\b"
+    r"(?<!\w)(?:\+?44[\s-]?|0)(?:7\d{3}|[12]\d{3})[\s-]?\d{3}[\s-]?\d{3,4}\b"
 )
 
 # GBP amounts — £, incl. negative and accounting forms (-£500, (£500))

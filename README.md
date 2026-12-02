@@ -54,7 +54,7 @@ from pseudonymisation_gateway import PseudonymisationGateway
 
 gw = PseudonymisationGateway(jurisdictions=["uae", "india"])  # Dubai firm + Indian diaspora
 
-original = "Mr. Khalid Al-Mansoori (Emirates ID 784-1985-1234567-8) is acting for Mr. Rahul Sharma (Aadhaar 1234 5678 9012)."
+original = "Mr. Khalid Al-Mansoori (Emirates ID 784-1985-1234567-8) is acting for Mr. Rahul Sharma (Aadhaar 9999 9999 0019)."
 
 clean, token_map = gw.sanitize(original)
 # clean now: "Mr. [PERSON_1] (Emirates ID [EMIRATES_ID_1]) is acting for Mr. [PERSON_2] (Aadhaar [AADHAAR_1])."

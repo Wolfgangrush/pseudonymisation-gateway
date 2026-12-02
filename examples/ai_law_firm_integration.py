@@ -60,7 +60,7 @@ def demo_dubai_handling_indian_client() -> None:
         "Trade License Transfer:\n"
         "Transferor: Mr. Khalid Al-Mansoori (Emirates ID 784-1985-1234567-8, "
         "UAE phone +971 50 123 4567)\n"
-        "Transferee: Mr. Rahul Sharma (Aadhaar 1234 5678 9012, PAN ABCDE1234F)\n"
+        "Transferee: Mr. Rahul Sharma (Aadhaar 9999 9999 0019, PAN ABCDE1234F)\n"
         "License: DIFC-CL1234. Consideration: AED 250,000."
     )
     clean, tm = gw.sanitize(matter)
@@ -77,7 +77,7 @@ def demo_uk_handling_indian_diaspora_client() -> None:
     matter = (
         "Employment tribunal claim:\n"
         "Claimant: Ms. Priya Patel (NI Number AB123456C, "
-        "previous Aadhaar 9876 5432 1098 from India)\n"
+        "previous Aadhaar 9057 1862 4683 from India)\n"
         "Respondent: Acme Corp, UTR 1234567890.\n"
         "Filed in [2024] EWHC Comm 567. Claim £45,000."
     )

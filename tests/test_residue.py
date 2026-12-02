@@ -149,3 +149,27 @@ def test_residue_india_pattern_not_high_in_uk():
     report = gw.scan_residue("Reference 123456789012.")
     # UK has no 12-digit ID → should NOT flag as high (only India has this rule)
     assert not any("Aadhaar" in h.lower() for h in report.high)
+
+
+def test_residue_india_grouped_phone_low():
+    """Grouped Indian mobile numbers (e.g. +91 98765 43210, 98765 43210) surface in LOW residue."""
+    gw = PseudonymisationGateway(jurisdictions=["india"])
+    for sample in ("Call +91 98765 43210 today.", "Call 98765 43210 today."):
+        report = gw.scan_residue(sample)
+        assert any("phone" in item.lower() for item in report.low)
+
+
+def test_residue_excludes_legal_bigrams_and_token_map_entries():
+    """Common legal bigrams and TokenMap originals are not flagged as HIGH residue."""
+    from pseudonymisation_gateway import TokenMap
+
+    gw = PseudonymisationGateway(jurisdictions=["india"])
+    report = gw.scan_residue(
+        "The Supreme Court heard the Civil Appeal by Learned Counsel on Client Aadhaar."
+    )
+    assert len(report.high) == 0
+
+    tm = TokenMap()
+    tm.add("Rahul Verma", "PERSON")
+    report2 = gw.scan_residue("Rahul Verma appeared.", token_map=tm)
+    assert not any("Rahul Verma" in h for h in report2.high)

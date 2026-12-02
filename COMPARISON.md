@@ -104,7 +104,7 @@ If you need to share aggregated client-matter statistics with researchers, use D
 | **Storage of originals** | Centralized secure vault (network call to retrieve) | In-memory only, session-scoped |
 | **Architecture** | Service / API | Library |
 | **Round-trip** | Vault lookup per token | Local dict lookup |
-| **Audit trail** | Often built-in | None (intentional) |
+| **Audit trail** | Often built-in | Opt-in append-only JSONL (counts only, never values) |
 | **Threat model** | Vault compromise = full disclosure | Session compromise = single session's token map |
 
 Tokenization vaults are appropriate for **persistent** pseudonymisation (e.g., a long-running database where you need stable tokens across many sessions and need an audit trail for compliance).
@@ -139,14 +139,14 @@ This library is opinionated about its niche: **legal-tech, jurisdiction-aware, d
 - ❌ **English-language matching** — patterns + honorifics + keywords are English-language; non-English text needs separate handling
 - ❌ **Per-member-state EU coverage incomplete** — only DE/FR/IT national IDs in v0.1; other 24 member states pending
 - ❌ **No state-specific USA patterns** — driver license, state court formats vary wildly; only Federal docket numbers in v0.1
-- ❌ **Format-realistic only** — patterns match format, not validity (no Aadhaar checksum verification, no Luhn-style ID validation)
+- ❌ **Partial checksum validation** — Aadhaar (Verhoeff), GSTIN, IBAN (mod-97), NRIC/FIN, and ITIN validate checksums/ranges, while other IDs (e.g. EU per-country VAT, Italian CF) remain structural/format-based
 
 ### v0.2 roadmap
 - Optional spaCy NER backend (additive — keeps regex layer as default)
 - More EU member-state national-ID patterns
 - US state-specific patterns
 - Pakistani / Bangladeshi / Sri Lankan / Nepali / Sinhala diaspora patterns
-- Format validation (Aadhaar checksum, IBAN MOD-97, GSTIN checksum)
+- Format validation (shipped in v0.4.0/v0.5.0 for Aadhaar Verhoeff, GSTIN, IBAN MOD-97, NRIC/FIN, ITIN)
 - Multi-language honorifics (Arabic, Mandarin, Hindi)
 - Performance: streaming `sanitize()` for very large documents
 

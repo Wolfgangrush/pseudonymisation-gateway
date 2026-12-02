@@ -12,6 +12,13 @@ own so the model's ~16% hallucination can never corrupt the corpus:
      PRECISION (detector must stay silent).
 
 Output: corpus_context.jsonl
+
+Configuration:
+  Set ``MINI_ENDPOINT`` to an OpenAI-compatible local chat-completions URL
+  (default: ``http://localhost:1346/v1/chat/completions``) and ``MINI_MODEL``
+  to the served model name (default: ``ornith-1.0-9b``). If no local endpoint
+  is reachable (or ``MINI_OFFLINE=1`` is set), the script falls back to
+  deterministic built-in templates and decoy look-alikes so it runs offline.
 """
 
 from __future__ import annotations
@@ -35,7 +42,24 @@ from pseudonymisation_gateway.patterns._checksums import (
 )
 
 MINI = os.environ.get("MINI_ENDPOINT", "http://localhost:1346/v1/chat/completions")
-MODEL = "ornith-1.0-9b"
+MODEL = os.environ.get("MINI_MODEL", "ornith-1.0-9b")
+OFFLINE = os.environ.get("MINI_OFFLINE", "").strip() in ("1", "true", "yes")
+
+_FALLBACK_TEMPLATES = [
+    "KYC onboarding note (2026-06-15): Mr. Amit Kumar submitted ref {{PII}} with fee ₹5,000.",
+    "Bank transfer row: beneficiary Ms. Priya Nair, ref {{PII}}, amount AED 12,500 on 2026-05-01.",
+    "Court filing extract: claimant Mr. John Smith, record {{PII}}, costs £2,400.",
+    "HR compliance check on 2026-04-20: employee ref {{PII}}, stipend S$3,200.",
+]
+
+_FALLBACK_LOOKALIKES = [
+    "1234 5678 9012",
+    "100020003000",
+    "27ABCDE1234F1Z5",
+    "GB00BARC20031820000000",
+    "S1234567A",
+    "912-34-5678",
+]
 
 
 def ornith(prompt, max_tokens=1400, retries=3):
@@ -93,14 +117,18 @@ TEMPLATE_PROMPT = (
 )
 
 templates = []
-for i in range(3):  # bounded reduce, not a while-loop
-    try:
-        out = ornith(TEMPLATE_PROMPT.replace("{n}", "22"))
-        got = [t for t in extract_json_array(out) if "{{PII}}" in t]
-        templates.extend(got)
-        print(f"[templates] call {i + 1}: +{len(got)} (total {len(templates)})")
-    except Exception as e:
-        print(f"[templates] call {i + 1} failed: {e}")
+if not OFFLINE:
+    for i in range(3):  # bounded reduce, not a while-loop
+        try:
+            out = ornith(TEMPLATE_PROMPT.replace("{n}", "22"))
+            got = [t for t in extract_json_array(out) if "{{PII}}" in t]
+            templates.extend(got)
+            print(f"[templates] call {i + 1}: +{len(got)} (total {len(templates)})")
+        except Exception as e:
+            print(f"[templates] call {i + 1} failed: {e}")
+if not templates:
+    templates = list(_FALLBACK_TEMPLATES)
+    print("[templates] using built-in offline fallback templates")
 seen = set()
 templates = [t for t in templates if not (t in seen or seen.add(t))]
 print(f"[templates] usable: {len(templates)}")
@@ -166,23 +194,36 @@ def any_validator_accepts(s):
 
 
 adv_kept = 0
-for i in range(2):
-    try:
-        out = ornith(ADV_PROMPT.replace("{n}", "20"))
-        for s in extract_json_array(out):
-            s = s.strip()
-            if 6 <= len(s) <= 40 and not any_validator_accepts(s):
-                add(
-                    s,
-                    "LOOKALIKE_MIXED",
-                    False,
-                    "lookalike-mini",
-                    "mini decoy; checksum-gated to confirm no validator accepts it",
-                )
-                adv_kept += 1
-        print(f"[adversarial] call {i + 1}: kept {adv_kept} so far")
-    except Exception as e:
-        print(f"[adversarial] call {i + 1} failed: {e}")
+if not OFFLINE:
+    for i in range(2):
+        try:
+            out = ornith(ADV_PROMPT.replace("{n}", "20"))
+            for s in extract_json_array(out):
+                s = s.strip()
+                if 6 <= len(s) <= 40 and not any_validator_accepts(s):
+                    add(
+                        s,
+                        "LOOKALIKE_MIXED",
+                        False,
+                        "lookalike-mini",
+                        "mini decoy; checksum-gated to confirm no validator accepts it",
+                    )
+                    adv_kept += 1
+            print(f"[adversarial] call {i + 1}: kept {adv_kept} so far")
+        except Exception as e:
+            print(f"[adversarial] call {i + 1} failed: {e}")
+if adv_kept == 0:
+    for s in _FALLBACK_LOOKALIKES:
+        if not any_validator_accepts(s):
+            add(
+                s,
+                "LOOKALIKE_MIXED",
+                False,
+                "lookalike-fallback",
+                "offline fallback decoy; checksum-gated to confirm no validator accepts it",
+            )
+            adv_kept += 1
+    print(f"[adversarial] using built-in offline fallback decoys: {adv_kept}")
 
 OUT = os.path.join(HERE, "corpus_context.jsonl")
 with open(OUT, "w", encoding="utf-8") as f:

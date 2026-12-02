@@ -127,8 +127,12 @@ class PartiesDictionary:
         # Compile one regex per entry — whole-word, case-insensitive
         self._compiled = []
         for original, entity_type in self.entries:
+            if not original:
+                continue
+            left = r"\b" if re.match(r"\w", original[0]) else r"(?<!\w)"
+            right = r"\b" if re.match(r"\w", original[-1]) else r"(?!\w)"
             pattern = re.compile(
-                r"\b" + re.escape(original) + r"\b",
+                left + re.escape(original) + right,
                 re.IGNORECASE,
             )
             self._compiled.append((pattern, entity_type))

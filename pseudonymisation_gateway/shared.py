@@ -59,7 +59,6 @@ HONORIFICS = {
     "Herr",
     "Frau",
     "Monsieur",
-    "Madame",
     "Signor",
     "Signora",
     "Don",
@@ -68,9 +67,16 @@ HONORIFICS = {
     "Senhora",
 }
 
-# Heuristic name pattern: Honorific + (1-3 capitalized words) — captures name in group 1
+# Heuristic name pattern: Honorific + (1-4 capitalized/uppercase words) — captures name in group 1
+_HONORIFIC_ALTS = "|".join(
+    sorted(
+        {h for h in HONORIFICS} | {h.upper() for h in HONORIFICS},
+        key=len,
+        reverse=True,
+    )
+)
 NAME_RE = re.compile(
-    r"\b(?:" + "|".join(HONORIFICS) + r")\.?\s+([A-Z][a-z]+(?:[\s-][A-Z][a-z]+){0,3})\b"
+    r"\b(?:" + _HONORIFIC_ALTS + r")\.?\s+([A-Z][A-Za-z]+(?:[\s-][A-Z][A-Za-z]+){0,3})\b"
 )
 
 # Generic case number — "Civil Appeal No. 1234 of 2024" style (cross-jurisdiction common-law)

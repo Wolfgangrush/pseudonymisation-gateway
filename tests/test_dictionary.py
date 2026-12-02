@@ -219,3 +219,45 @@ def test_gateway_dictionary_preserves_existing_regex_catches():
 
     assert not re.search(r"\[PERSON_\d+\].*\[PERSON_\d+\]", clean)
     Path(path).unlink()
+
+
+def test_dictionary_matches_punctuation_terminated_names():
+    """Dictionary matches entries ending in punctuation like 'Acme Corp.' or 'Pvt. Ltd.'."""
+    from pseudonymisation_gateway import PseudonymisationGateway
+
+    path = _write_json(
+        {
+            "ORG": ["Acme Corp.", "XYZ Pvt. Ltd."],
+            "PERSON": ["Sunita Rao."],
+        }
+    )
+    gw = PseudonymisationGateway(jurisdictions=["india"], parties_file=path)
+    clean, _ = gw.sanitize("Acme Corp. and XYZ Pvt. Ltd. sued Sunita Rao.")
+    assert "Acme Corp." not in clean
+    assert "XYZ Pvt. Ltd." not in clean
+    assert "Sunita Rao." not in clean
+    assert "[ORG_1]" in clean
+    assert "[ORG_2]" in clean
+    assert "[PERSON_1]" in clean
+
+    # Word boundary still prevents matching when followed by a word character
+    d = PartiesDictionary(parties_file=path)
+    assert d.match("Acme Corp.x") == []
+    Path(path).unlink()
+
+
+def test_is_safe_for_cloud_checks_parties_dictionary():
+    """is_safe_for_cloud detects bare party names from the active parties.json."""
+    from pseudonymisation_gateway import PseudonymisationGateway
+
+    path = _write_json({"PERSON": ["Rahul Verma"]})
+    gw = PseudonymisationGateway(jurisdictions=["india"], parties_file=path)
+    safe, detected = gw.is_safe_for_cloud("Rahul Verma filed the petition.")
+    assert not safe
+    assert "PERSON" in detected
+
+    clean, _ = gw.sanitize("Rahul Verma filed the petition.")
+    safe_after, detected_after = gw.is_safe_for_cloud(clean)
+    assert safe_after
+    assert detected_after == []
+    Path(path).unlink()

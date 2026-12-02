@@ -23,8 +23,8 @@ EU_COUNTRY_PREFIX = (
 # EU IBAN — country prefix + 2 check digits + 11-30 alphanumeric (varies per member state)
 EU_IBAN_RE = re.compile(rf"\b(?:{EU_COUNTRY_PREFIX})\d{{2}}(?:\s?[A-Z0-9]){{11,30}}\b")
 
-# EU VAT — country prefix + 8-12 alphanumeric
-EU_VAT_RE = re.compile(rf"\b(?:{EU_COUNTRY_PREFIX})[\sU]?[A-Z0-9]{{8,12}}\b")
+# EU VAT — country prefix + 8-12 alphanumeric (Greece uses 'EL' for VAT under VIES)
+EU_VAT_RE = re.compile(rf"\b(?:{EU_COUNTRY_PREFIX}|EL)[\sU]?[A-Z0-9]{{8,12}}\b")
 
 # EU EORI (Economic Operator) — country prefix + 15 alphanumeric
 EU_EORI_RE = re.compile(rf"\b(?:{EU_COUNTRY_PREFIX})\d{{15}}\b")

@@ -27,7 +27,7 @@ TRADE_LICENSE_RE = re.compile(
 )
 
 # UAE phone — +971 prefix or local 050/052/054/055/056/058 mobile
-UAE_PHONE_RE = re.compile(r"(?:\+?971[-\s]?)?(?:0?5[02456 8])[-\s]?\d{3}[-\s]?\d{4}\b")
+UAE_PHONE_RE = re.compile(r"(?<!\w)(?:\+?971[-\s]?)?(?:0?5[024568])[-\s]?\d{3}[-\s]?\d{4}\b")
 
 # AED amounts — AED / د.إ / Dhs / DH, incl. negative and accounting forms
 AED_AMOUNT_RE = re.compile(
@@ -48,7 +48,8 @@ UAE_CASSATION_RE = re.compile(
 )
 
 # VAT TRN — 15 digits, typically ending 0003. Deliberately strict (caller-context required)
-# because bare 15-digit numbers false-positive heavily. Not in default PATTERNS.
+# because bare 15-digit numbers false-positive heavily. Included in default PATTERNS
+# because the TRN keyword prefix prevents bare-number false positives.
 VAT_TRN_RE = re.compile(r"\bTRN\s*\d{15}\b", re.IGNORECASE)
 
 

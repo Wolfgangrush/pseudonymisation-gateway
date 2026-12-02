@@ -76,3 +76,15 @@ def test_is_safe_for_cloud_clean_text():
     safe, detected = gw.is_safe_for_cloud("The court ruled in favor.")
     assert safe
     assert detected == []
+
+
+def test_name_re_matches_all_caps_names_and_skips_lowercase_honorifics():
+    gw = PseudonymisationGateway(jurisdictions=[])
+    clean, tm = gw.sanitize("MR. JOHN SMITH vs MRS. SUNITA RAO")
+    assert "[PERSON_1]" in clean
+    assert "[PERSON_2]" in clean
+    assert "JOHN SMITH" not in clean
+    assert "SUNITA RAO" not in clean
+
+    unchanged, _ = gw.sanitize("The judge ruled on justice India.")
+    assert unchanged == "The judge ruled on justice India."

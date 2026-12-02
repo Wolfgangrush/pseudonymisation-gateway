@@ -132,7 +132,7 @@ PAN_RE = re.compile(r"\b[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z]\b")
 GSTIN_RE = re.compile(r"\b\d{2}[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b")
 
 # Indian phone — +91 prefix optional, 10 digits starting 6-9
-INDIA_PHONE_RE = re.compile(r"(?:\+91[\s-]?)?[6-9]\d{9}\b")
+INDIA_PHONE_RE = re.compile(r"(?<!\w)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b")
 
 # ₹ amounts (Indian grouping or numeric), including negative and accounting
 # (parenthesised) forms: -₹5,000 · ₹-5,000 · (₹5,000) · Rs. -5,000
@@ -142,7 +142,7 @@ INR_AMOUNT_RE = re.compile(
 
 # Indian case numbers — Bombay HC / SC / generic
 INDIA_CASE_RE = re.compile(
-    r"(?:(?:Civil|Criminal|Writ|Special Leave|SLP|WP|CRL|MAT)\s+"
+    r"\b(?:(?:Civil|Criminal|Writ|Special Leave|SLP|WP|CRL|MAT)\s+"
     r"(?:Appeal|Petition|Application)?\s*No\.?\s*\d+\s+of\s+\d{4})",
     re.IGNORECASE,
 )

@@ -8,9 +8,9 @@ Each jurisdiction module under `pseudonymisation_gateway/patterns/` exposes a `P
 
 | Entity type | Format | Example | Regex name |
 |---|---|---|---|
-| AADHAAR | 12 digits in 4-4-4 or unspaced | `1234 5678 9012` | `AADHAAR_RE` |
-| PAN | 5 letters + 4 digits + 1 letter | `ABCDE1234F` | `PAN_RE` |
-| GSTIN | state code + PAN + entity + Z + checksum | `27ABCDE1234F1Z5` | `GSTIN_RE` |
+| AADHAAR | 12 digits in 4-4-4 or unspaced | `9999 9999 0019` | `AADHAAR_RE` |
+| PAN | 5 letters + 4 digits + 1 letter | `ABFPK1234L` | `PAN_RE` |
+| GSTIN | state code + PAN + entity + Z + checksum | `27AAPFU0939F1ZV` | `GSTIN_RE` |
 | IFSC | 4 letters + 0 + 6 alphanumerics | `SBIN0001234` | `IFSC_RE` |
 | FIR_NO | "FIR No. X/YYYY" | `FIR No. 123/2024` | `FIR_RE` |
 | INDIA_CASE | Civil/Criminal/Writ etc. + No + year | `Civil Appeal No. 1234 of 2024` | `INDIA_CASE_RE` |
@@ -70,7 +70,7 @@ Each jurisdiction module under `pseudonymisation_gateway/patterns/` exposes a `P
 | Entity type | Format | Example | Regex name |
 |---|---|---|---|
 | SSN | XXX-XX-XXXX (with SSA exclusions) | `123-45-6789` | `SSN_RE` |
-| ITIN | 9XX-XX-XXXX | `912-34-5678` | `ITIN_RE` |
+| ITIN | 9XX-XX-XXXX | `912-70-5678` | `ITIN_RE` |
 | EIN | keyword EIN + XX-XXXXXXX | `EIN 12-3456789` | `EIN_RE` |
 | US_DL | keyword DL/DLN/License + alphanumeric | `DL ABC12345` | `US_DL_RE` |
 | US_DOCKET | Federal docket: X:XX-cv-NNNN | `1:24-cv-12345` | `US_DOCKET_RE` |
@@ -98,8 +98,8 @@ Each jurisdiction module under `pseudonymisation_gateway/patterns/` exposes a `P
 
 | Entity type | Format | Example | Regex name |
 |---|---|---|---|
-| NRIC | S/T + 7 digits + letter | `S1234567A` | `NRIC_RE` |
-| FIN | F/G/M + 7 digits + letter | `F1234567B` | `FIN_RE` |
+| NRIC | S/T + 7 digits + letter | `S1234567D` | `NRIC_RE` |
+| FIN | F/G/M + 7 digits + letter | `F1234567N` | `FIN_RE` |
 | UEN | keyword UEN + 8-10 digits + letter | `UEN 201234567A` | `UEN_RE` |
 | CPF | keyword CPF + 8 digits | `CPF 1234 5678` | `CPF_RE` |
 | SG_CASE | [YYYY] SGCA/SGHC/SGDC/SGMC + N | `[2024] SGCA 12` | `SG_CASE_RE` |

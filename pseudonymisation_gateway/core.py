@@ -264,12 +264,14 @@ class PseudonymisationGateway:
                 placeholder = token_map.add(m.group(0), entity_type)
                 out = out[: m.start()] + placeholder + out[m.end() :]
 
-        # ── Audit log (counts only — never values) ───────────────────
+        # ── Residue scan + Audit log (counts only — never values) ────
+        residue_report = self.scan_residue(out, token_map=token_map)
         self._audit.log(
             matter_id=matter_id,
             jurisdiction=self._jurisdiction_slugs,
             entity_count=len(token_map.forward),
             entity_types=sorted(token_map.counters.keys()),
+            residue_report=residue_report,
             model=model,
             timestamp=timestamp,
         )
@@ -302,9 +304,16 @@ class PseudonymisationGateway:
                     detected.append(entity_type)
             elif any(validator(m.group(0)) for m in pattern.finditer(text)):
                 detected.append(entity_type)
+        for _orig, entity_type, _start, _end in self._dictionary.match(text):
+            if entity_type not in detected:
+                detected.append(entity_type)
         return (len(detected) == 0, detected)
 
-    def scan_residue(self, text: str) -> ResidueReport:
+    def scan_residue(
+        self,
+        text: str,
+        token_map: TokenMap | None = None,
+    ) -> ResidueReport:
         """Post-sanitisation residue scan — surfaces likely-missed PII.
 
         Scans the would-be-sent (sanitised) text for patterns that look like
@@ -357,17 +366,39 @@ class PseudonymisationGateway:
                 if desc not in report.high:
                     report.high.append(desc)
 
+            # ── 1c. Grouped Indian phone residue (India-only backstop) ─
+            grouped_phone = re.compile(
+                r"(?<!\])(?<!\w)(?:\+91[\s-]?)?[6-9]"
+                r"(?:\d{4}[\s-]\d{5}|\d{2}[\s-]\d{3}[\s-]\d{4}|\d{3}[\s-]\d{3}[\s-]\d{3})\b"
+            )
+            if grouped_phone.search(text):
+                desc = "grouped 10-digit run possibly Indian phone (india)"
+                if desc not in report.low:
+                    report.low.append(desc)
+
+        from .shared import HONORIFICS
+
+        honorifics_lower = {h.lower() for h in HONORIFICS}
+        excluded_terms = _LEGAL_COMMON_TERMS | honorifics_lower
+        known_originals = (
+            {orig.lower() for orig in token_map.forward}
+            if token_map is not None
+            else set()
+        )
+
         # ── 2. Capitalised-bigram residue ─────────────────────────────
         # "Capitalised Capitalised" pairs that look like bare names
         # Exclude text inside placeholders like [PERSON_1]
         # Strategy: strip all [...] placeholders, then scan remainder
-        stripped = re.sub(r"\[[A-Z_]+_\d+\]", " ", text)
+        stripped = re.sub(r"\[[A-Z0-9_]+_\d+\]", " ", text)
         bigram_pattern = re.compile(r"\b([A-Z][a-z]+(?:\s[A-Z][a-z]+){1,2})\b")
         for m in bigram_pattern.finditer(stripped):
             candidate = m.group(1)
+            if candidate.lower() in known_originals:
+                continue
             # Skip single-word matches (cap-only), honorifics, and known
-            # false positives like month names
-            words = candidate.split()
+            # false positives like month names and common legal terms
+            words = [w for w in candidate.split() if w.lower() not in excluded_terms]
             if len(words) >= 2:
                 desc = f"Capitalised bigram '{candidate}' not in TokenMap"
                 if desc not in report.high:
@@ -378,11 +409,32 @@ class PseudonymisationGateway:
         single_cap = re.compile(r"\b[A-Z][a-z]{4,}\b")
         for m in single_cap.finditer(stripped):
             word = m.group(0)
-            # Skip months and common legal terms
-            if word.lower() not in _LEGAL_COMMON_TERMS:
+            # Skip months, honorifics, already-mapped originals, and common legal terms
+            if (
+                word.lower() not in excluded_terms
+                and word.lower() not in known_originals
+            ):
                 desc = f"Lone capitalised word '{word}'"
                 if desc not in report.low and desc not in report.high:
                     report.low.append(desc)
+
+        # ── 4. Optional spaCy NER residue (surfaced, never auto-blocked) ─
+        if self._ner is not None:
+            for ent_text, ent_type in self._ner.extract_entities(stripped):
+                cleaned_ent = ent_text.strip()
+                if not cleaned_ent:
+                    continue
+                if cleaned_ent.lower() in known_originals:
+                    continue
+                ent_words = [
+                    w for w in cleaned_ent.split() if w.lower() not in excluded_terms
+                ]
+                if not ent_words:
+                    continue
+                desc = f"NER {ent_type} '{cleaned_ent}' not in TokenMap"
+                target = report.high if ent_type == "PERSON" else report.low
+                if desc not in target:
+                    target.append(desc)
 
         return report
 
@@ -441,9 +493,23 @@ _LEGAL_COMMON_TERMS: set[str] = {
     # Courts / legal
     "court",
     "supreme",
+    "high",
+    "district",
+    "sessions",
+    "civil",
+    "criminal",
+    "writ",
+    "special",
+    "leave",
     "appeal",
     "petition",
     "application",
+    "client",
+    "aadhaar",
+    "pan",
+    "gstin",
+    "ifsc",
+    "medicare",
     "plaintiff",
     "defendant",
     "appellant",

@@ -99,3 +99,19 @@ def test_audit_log_works_without_spacy():
         raw = fh.read()
     assert "matter_id" in raw
     Path(tmp.name).unlink()
+
+
+def test_scan_residue_invokes_ner_extract_entities():
+    """scan_residue() invokes self._ner.extract_entities() and surfaces NER hits."""
+
+    class _StubNER:
+        available = True
+
+        def extract_entities(self, text: str) -> list[tuple[str, str]]:
+            return [("Majidullah", "PERSON"), ("Acme Holdings", "ORG")]
+
+    gw = PseudonymisationGateway(jurisdictions=["india"], enable_ner=True)
+    gw._ner = _StubNER()
+    report = gw.scan_residue("Majidullah works at Acme Holdings.")
+    assert any("Majidullah" in item for item in report.high)
+    assert any("Acme Holdings" in item for item in report.low)

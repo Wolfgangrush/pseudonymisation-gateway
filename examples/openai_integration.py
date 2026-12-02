@@ -20,7 +20,7 @@ def main() -> None:
     client_query = (
         "Drafting a Trade License Transfer Agreement. "
         "Transferor: Mr. Khalid Al-Mansoori (Emirates ID 784-1985-1234567-8). "
-        "Transferee: Mr. Rahul Sharma (Aadhaar 1234 5678 9012, PAN ABCDE1234F). "
+        "Transferee: Mr. Rahul Sharma (Aadhaar 9999 9999 0019, PAN ABFPK1234L). "
         "Subject license: DIFC-CL1234. Consideration: AED 250,000. "
         "Please draft Clause 3 (Representations and Warranties)."
     )

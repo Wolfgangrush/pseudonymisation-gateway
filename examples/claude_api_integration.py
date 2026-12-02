@@ -43,7 +43,7 @@ def main() -> None:
         # Fake response — placeholders preserved across the round-trip
         fake_response = (
             "Reply to Defence:\n"
-            "1. The First Defendant Mr. [PERSON_2] denies the allegations.\n"
+            "1. The First Defendant Mr. [PERSON_1] denies the allegations.\n"
             "2. Client [NI_NUMBER_1] reserves the right to amend.\n"
             "3. Court case [UK_CASE_1] proceeds.\n"
             "Contact: [EMAIL_1]"

@@ -165,6 +165,13 @@ def test_eu_cjeu_case():
     assert "[CJEU_CASE_1]" in clean
 
 
+def test_eu_vat_greece_el_prefix():
+    gw = PseudonymisationGateway(jurisdictions=["eu"])
+    clean, _ = gw.sanitize("Greek VAT EL123456789 verified.")
+    assert "[EU_VAT_1]" in clean
+    assert "EL123456789" not in clean
+
+
 # ─── Singapore ─────────────────────────────────────────────────────────
 
 
@@ -186,3 +193,12 @@ def test_singapore_sgca_case():
     gw = PseudonymisationGateway(jurisdictions=["singapore"])
     clean, _ = gw.sanitize("In [2024] SGCA 12, ...")
     assert "[SG_CASE_1]" in clean
+
+
+def test_singapore_uen_alphanumeric_llp_society():
+    gw = PseudonymisationGateway(jurisdictions=["singapore"])
+    clean, _ = gw.sanitize("LLP UEN T08LL1234A and Society UEN S99SS1234B.")
+    assert "[UEN_1]" in clean
+    assert "[UEN_2]" in clean
+    assert "T08LL1234A" not in clean
+    assert "S99SS1234B" not in clean

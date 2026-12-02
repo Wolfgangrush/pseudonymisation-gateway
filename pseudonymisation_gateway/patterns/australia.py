@@ -29,7 +29,7 @@ AU_BSB_RE = re.compile(r"\bBSB[\s:]*\d{3}[-\s]?\d{3}\b", re.IGNORECASE)
 
 # Australian phone — +61 prefix REQUIRED or 0-prefix mobile/landline
 AU_PHONE_RE = re.compile(
-    r"(?:\+61[\s-]?|0)(?:4\d{2}|[23478])[\s-]?\d{3,4}[\s-]?\d{3,4}\b"
+    r"(?<!\w)(?:\+61[\s-]?|0)(?:4\d{2}|[23478])[\s-]?\d{3,4}[\s-]?\d{3,4}\b"
 )
 
 # AUD amounts — A$ or AUD, incl. negative and accounting forms (-A$500, (A$500))
