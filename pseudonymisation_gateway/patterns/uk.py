@@ -30,7 +30,11 @@ UK_IBAN_RE = re.compile(r"\bGB\d{2}(?:\s?[A-Z0-9]){18}\b")
 
 # UK phone — +44 prefix or 07/01/02 formats
 UK_PHONE_RE = re.compile(
-    r"(?<!\w)(?:\+?44[\s-]?|0)(?:7\d{3}|[12]\d{3})[\s-]?\d{3}[\s-]?\d{3,4}\b"
+    r"(?<!\w)(?:\+?44[\s-]?|0)"
+    r"(?:7\d{3}[\s-]?\d{3}[\s-]?\d{3,4}"  # mobile: 07123 456789
+    r"|[12]\d[\s-]?\d{4}[\s-]?\d{4}"  # 2-digit area: +44 20 1234 5678 / 020 1234 5678
+    r"|[12]\d{3}[\s-]?\d{3}[\s-]?\d{3,4}"  # 3-4-digit area: 01234 567890
+    r")\b"
 )
 
 # GBP amounts — £, incl. negative and accounting forms (-£500, (£500))
